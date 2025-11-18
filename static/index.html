@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trade Compare Agent</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 40px;
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+        
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+        
+        .form-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .trade-form {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 8px;
+            border: 2px solid #e9ecef;
+        }
+        
+        .trade-form h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: 500;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .common-fields {
+            background: #fff;
+            padding: 25px;
+            border-radius: 8px;
+            border: 2px solid #e9ecef;
+            margin-bottom: 30px;
+        }
+        
+        .common-fields h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+        
+        .common-fields .form-group {
+            max-width: 300px;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            width: 100%;
+            margin-top: 20px;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .results {
+            margin-top: 40px;
+            display: none;
+        }
+        
+        .results.show {
+            display: block;
+        }
+        
+        .results h2 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+        
+        .comparison-summary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+        
+        .comparison-summary h3 {
+            font-size: 1.5em;
+            margin-bottom: 10px;
+        }
+        
+        .scores-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .score-card {
+            background: white;
+            color: #333;
+            padding: 20px;
+            border-radius: 8px;
+        }
+        
+        .score-card h4 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+        
+        .score-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+            margin: 10px 0;
+        }
+        
+        .score-breakdown {
+            margin-top: 15px;
+            font-size: 0.9em;
+        }
+        
+        .score-breakdown div {
+            margin: 5px 0;
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        pre {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            border: 1px solid #e9ecef;
+            font-size: 12px;
+        }
+        
+        .error {
+            background: #fee;
+            color: #c33;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            border: 1px solid #fcc;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #667eea;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📊 Trade Compare Agent</h1>
+        <p class="subtitle">Compare two trade ideas and get scored recommendations</p>
+        
+        <form id="compareForm">
+            <div class="common-fields">
+                <h2>Common Settings</h2>
+                <div class="form-group">
+                    <label for="symbol">Symbol:</label>
+                    <input type="text" id="symbol" name="symbol" placeholder="AAPL" required>
+                </div>
+                <div class="form-group">
+                    <label for="timeframe">Timeframe:</label>
+                    <select id="timeframe" name="timeframe">
+                        <option value="1d">1 Day</option>
+                        <option value="1h">1 Hour</option>
+                        <option value="5m">5 Minutes</option>
+                        <option value="1m">1 Minute</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="mode">Mode:</label>
+                    <select id="mode" name="mode">
+                        <option value="live">Live</option>
+                        <option value="historical">Historical</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="form-section">
+                <div class="trade-form">
+                    <h2>Trade A</h2>
+                    <div class="form-group">
+                        <label for="tradeA_entry">Entry Price (leave empty for current):</label>
+                        <input type="number" id="tradeA_entry" name="tradeA_entry" step="0.01" placeholder="Auto">
+                    </div>
+                    <div class="form-group">
+                        <label for="tradeA_stop">Stop Loss:</label>
+                        <input type="number" id="tradeA_stop" name="tradeA_stop" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="tradeA_target">Take Profit:</label>
+                        <input type="number" id="tradeA_target" name="tradeA_target" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="tradeA_direction">Direction:</label>
+                        <select id="tradeA_direction" name="tradeA_direction">
+                            <option value="long">Long</option>
+                            <option value="short">Short</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="tradeA_risk">Risk % (optional):</label>
+                        <input type="number" id="tradeA_risk" name="tradeA_risk" step="0.1" placeholder="2.0">
+                    </div>
+                </div>
+                
+                <div class="trade-form">
+                    <h2>Trade B</h2>
+                    <div class="form-group">
+                        <label for="tradeB_entry">Entry Price (leave empty for current):</label>
+                        <input type="number" id="tradeB_entry" name="tradeB_entry" step="0.01" placeholder="Auto">
+                    </div>
+                    <div class="form-group">
+                        <label for="tradeB_stop">Stop Loss:</label>
+                        <input type="number" id="tradeB_stop" name="tradeB_stop" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="tradeB_target">Take Profit:</label>
+                        <input type="number" id="tradeB_target" name="tradeB_target" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="tradeB_direction">Direction:</label>
+                        <select id="tradeB_direction" name="tradeB_direction">
+                            <option value="long">Long</option>
+                            <option value="short">Short</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="tradeB_risk">Risk % (optional):</label>
+                        <input type="number" id="tradeB_risk" name="tradeB_risk" step="0.1" placeholder="2.0">
+                    </div>
+                </div>
+            </div>
+            
+            <button type="submit">Compare Trades</button>
+        </form>
+        
+        <div id="loading" class="loading" style="display: none;">
+            <p>Analyzing trades...</p>
+        </div>
+        
+        <div id="error" class="error" style="display: none;"></div>
+        
+        <div id="results" class="results">
+            <h2>Comparison Results</h2>
+            <div id="summary"></div>
+            <div id="scores"></div>
+            <h3 style="margin-top: 30px;">Full JSON Response</h3>
+            <pre id="jsonOutput"></pre>
+        </div>
+    </div>
+    
+    <script>
+        document.getElementById('compareForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const loading = document.getElementById('loading');
+            const error = document.getElementById('error');
+            const results = document.getElementById('results');
+            const summary = document.getElementById('summary');
+            const scores = document.getElementById('scores');
+            const jsonOutput = document.getElementById('jsonOutput');
+            
+            // Hide previous results and errors
+            error.style.display = 'none';
+            results.classList.remove('show');
+            loading.style.display = 'block';
+            
+            // Build request payload
+            const formData = new FormData(e.target);
+            const payload = {
+                symbol: formData.get('symbol'),
+                timeframe: formData.get('timeframe'),
+                mode: formData.get('mode'),
+                tradeA: {
+                    entry_price: formData.get('tradeA_entry') ? parseFloat(formData.get('tradeA_entry')) : null,
+                    stop_loss: parseFloat(formData.get('tradeA_stop')),
+                    take_profit: parseFloat(formData.get('tradeA_target')),
+                    direction: formData.get('tradeA_direction'),
+                    timeframe: formData.get('timeframe'),
+                    risk_percent: formData.get('tradeA_risk') ? parseFloat(formData.get('tradeA_risk')) : null
+                },
+                tradeB: {
+                    entry_price: formData.get('tradeB_entry') ? parseFloat(formData.get('tradeB_entry')) : null,
+                    stop_loss: parseFloat(formData.get('tradeB_stop')),
+                    take_profit: parseFloat(formData.get('tradeB_target')),
+                    direction: formData.get('tradeB_direction'),
+                    timeframe: formData.get('timeframe'),
+                    risk_percent: formData.get('tradeB_risk') ? parseFloat(formData.get('tradeB_risk')) : null
+                }
+            };
+            
+            try {
+                const response = await fetch('/compare', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+                
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.detail || 'Request failed');
+                }
+                
+                const data = await response.json();
+                
+                // Display summary
+                summary.innerHTML = `
+                    <div class="comparison-summary">
+                        <h3>🏆 Winner: ${data.winner}</h3>
+                        <p><strong>Symbol:</strong> ${data.symbol} | <strong>Current Price:</strong> $${data.current_price?.toFixed(2) || 'N/A'}</p>
+                        <p style="margin-top: 10px;">${data.recommendation}</p>
+                    </div>
+                `;
+                
+                // Display scores
+                scores.innerHTML = `
+                    <div class="scores-grid">
+                        <div class="score-card">
+                            <h4>Trade A</h4>
+                            <div class="score-value">${data.tradeA_score.final_score.toFixed(2)}</div>
+                            <div class="score-breakdown">
+                                <div><span>R:R Score:</span> <span>${data.tradeA_score.rr_score.toFixed(2)}</span></div>
+                                <div><span>Trend Score:</span> <span>${data.tradeA_score.trend_score.toFixed(2)}</span></div>
+                                <div><span>Volatility Score:</span> <span>${data.tradeA_score.vol_score.toFixed(2)}</span></div>
+                                <div><span>Risk Positioning:</span> <span>${data.tradeA_score.risk_positioning_score.toFixed(2)}</span></div>
+                                <div><span>Probability:</span> <span>${data.tradeA_score.probability_score.toFixed(2)}</span></div>
+                            </div>
+                        </div>
+                        <div class="score-card">
+                            <h4>Trade B</h4>
+                            <div class="score-value">${data.tradeB_score.final_score.toFixed(2)}</div>
+                            <div class="score-breakdown">
+                                <div><span>R:R Score:</span> <span>${data.tradeB_score.rr_score.toFixed(2)}</span></div>
+                                <div><span>Trend Score:</span> <span>${data.tradeB_score.trend_score.toFixed(2)}</span></div>
+                                <div><span>Volatility Score:</span> <span>${data.tradeB_score.vol_score.toFixed(2)}</span></div>
+                                <div><span>Risk Positioning:</span> <span>${data.tradeB_score.risk_positioning_score.toFixed(2)}</span></div>
+                                <div><span>Probability:</span> <span>${data.tradeB_score.probability_score.toFixed(2)}</span></div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                // Display full JSON
+                jsonOutput.textContent = JSON.stringify(data, null, 2);
+                
+                results.classList.add('show');
+                
+            } catch (err) {
+                error.textContent = `Error: ${err.message}`;
+                error.style.display = 'block';
+            } finally {
+                loading.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>
+
